@@ -3,7 +3,7 @@
 App do SmartWay para o hackathon Devs2Blu (Desafio 3: acessibilidade nos trajetos urbanos).
 Mostra, antes de sair de casa, se cada trecho de um caminho serve para quem tem mobilidade reduzida.
 
-- **Flutter 3.27.1** (Dart 3.6). Mesma versão do `Dockerfile` e do CI. Se mudar, mude nos três.
+- **Flutter 3.47.6** (Dart 3.13.5). Mesma versão do `Dockerfile` e do CI. Se mudar, mude nos três.
 - Só **APK Android** (sem Flutter Web).
 - `pubspec.lock` é commitado para o build ser reproduzível.
 

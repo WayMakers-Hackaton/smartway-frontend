@@ -8,7 +8,7 @@
 #   -> APK em ./saida/app-release.apk
 
 # Troque pela versão do `flutter --version` da sua máquina
-ARG FLUTTER_VERSION=3.27.1
+ARG FLUTTER_VERSION=3.47.6
 
 FROM ghcr.io/cirruslabs/flutter:${FLUTTER_VERSION} AS build
 ARG API_URL=http://10.0.2.2:8080/api
