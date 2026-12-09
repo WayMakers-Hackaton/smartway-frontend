@@ -7,18 +7,54 @@ Mostra, antes de sair de casa, se cada trecho de um caminho serve para quem tem 
 - Só **APK Android** (sem Flutter Web).
 - `pubspec.lock` é commitado para o build ser reproduzível.
 
-## Telas
+## Organização (MVC + Provider)
 
-| Tela | Arquivo | O que faz |
+Seguindo a apostila do curso: camadas separadas e estado com **Provider + ChangeNotifier**.
+
+```
+lib/
+  main.dart                  # providers globais (API e perfil) e runApp
+  app.dart                   # MaterialApp: tema, i18n, rotas
+  core/
+    config/app_config.dart   # API_URL e USE_MOCK (--dart-define)
+    routes/app_routes.dart   # rotas nomeadas; cada tela recebe seu controller
+    theme/app_theme.dart     # tema e cores de status (WCAG AA)
+    utils/                   # formatters (datas, distâncias, textos) e estado de carga
+  l10n/
+    app_pt.arb               # todos os textos do app (pt-BR)
+    generated/               # gerado por `flutter gen-l10n`
+  models/                    # Model: dados do contrato da API (fromJson/toJson)
+  services/
+    api/                     # cliente HTTP, ApiErro e o mock (servidor falso)
+    storage/                 # perfil no aparelho (shared_preferences)
+  controllers/               # Controller: um ChangeNotifier por tela
+  views/                     # View: telas e widgets, só desenham e chamam o controller
+    inicio/  percurso/  registrar/  shared/
+test/                        # mesma divisão: models, services, controllers, views, core
+```
+
+Regras:
+- A **view** não chama a API nem o `shared_preferences`; ela lê o controller (`context.watch`) e chama métodos dele.
+- O **controller** não importa nada de UI (só `foundation`) e não monta texto para a tela.
+- O **service** não sabe de tela nem de idioma: erros saem como `ApiErro` com um tipo, e a view traduz.
+- O app nunca calcula status de trecho; só o back (e o mock, que imita o back).
+
+| Tela | View | Controller |
 |---|---|---|
-| 1. Início | `lib/telas/inicio_tela.dart` | Escolhe origem/destino e o que evitar (perfil salvo no aparelho) |
-| 2. Percurso | `lib/telas/percurso_tela.dart` | Mapa OSM com cada trecho por status e uma aba por caminho |
-| 3. Registrar | `lib/telas/registrar_tela.dart` | Nova observação de um trecho e o histórico dele |
+| 1. Início | `views/inicio/inicio_view.dart` | `controllers/inicio_controller.dart` |
+| 2. Percurso | `views/percurso/percurso_view.dart` | `controllers/percurso_controller.dart` |
+| 3. Registrar | `views/registrar/registrar_view.dart` | `controllers/registrar_controller.dart` |
+
+## Textos e idioma (i18n)
+
+Todos os textos estão em `lib/l10n/app_pt.arb` (só pt-BR por enquanto). Para mudar um texto, edite o ARB
+e rode `flutter gen-l10n` (o `flutter run`/`build` também gera). Outro idioma = novo `app_xx.arb`
+e o locale em `supportedLocales` no `app.dart`. Datas e números usam o formato do locale.
 
 ## Mock × API real
 
-O app usa o mesmo cliente HTTP (`lib/dados/smartway_api.dart`) nos dois casos. No mock, o cliente
-é trocado por um servidor falso em memória (`lib/dados/mock_backend.dart`) que imita o back
+O app usa o mesmo cliente HTTP (`lib/services/api/smartway_api_service.dart`) nos dois casos. No mock, o cliente
+é trocado por um servidor falso em memória (`lib/services/api/mock/mock_backend.dart`) que imita o back
 (`SmartWayController.java` + `data.sql`): mesmo JSON, mesmos códigos HTTP e mesmas mensagens de erro.
 
 | Comando | Usa |
@@ -56,7 +92,7 @@ docker build --build-arg API_URL=http://192.168.0.10:8080/api --output type=loca
   trecho tem o número que aparece na lista.
 - Cores com contraste WCAG AA; alvos de toque ≥ 48 dp; `Semantics` nos cabeçalhos, selos e cartões.
 - O mapa tem uma descrição para o leitor de tela; a lista abaixo dele tem a mesma informação.
-- Os testes em `test/telas_test.dart` rodam as diretrizes de alvo de toque, rótulo e contraste do Flutter.
+- Os testes em `test/views/views_test.dart` rodam as diretrizes de alvo de toque, rótulo e contraste do Flutter.
 
 ## Android
 
