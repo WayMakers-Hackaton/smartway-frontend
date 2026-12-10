@@ -12,6 +12,10 @@ Java 17 e Ubuntu 24.04. As actions estão fixadas por commit.
 | Execução manual em uma branch | Mesmas verificações e APK; o código vem da branch selecionada. |
 | Push de tag `vMAJOR.MINOR.PATCH` | Verificações, APK e GitHub Release com os mesmos arquivos verificados. |
 
+O botão **Run workflow** fica disponível depois que o arquivo do workflow estiver também
+na branch padrão (`main`), conforme a [regra do GitHub](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+Pushes na branch de implementação já executam a pipeline antes dessa integração.
+
 Para baixar uma compilação, abra **Actions → Frontend CI → execução → Artifacts**.
 Extraia o ZIP e instale o `.apk` no Android. O APK universal atende às arquiteturas
 Android suportadas pelo Flutter, dispensando escolher um arquivo por processador.
@@ -83,8 +87,12 @@ Cadastre em **Settings → Secrets and variables → Actions → Repository secr
 | --- | --- |
 | `ANDROID_KEYSTORE_BASE64` | Conteúdo base64 do keystore JKS. |
 | `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore. |
-| `ANDROID_KEY_ALIAS` | Alias da chave, por exemplo `smartway`. |
 | `ANDROID_KEY_PASSWORD` | Senha da chave. |
+
+O alias é a variável pública de repositório `ANDROID_KEY_ALIAS` (padrão `smartway`).
+Ele identifica a chave dentro do keystore e não é uma credencial. Não o cadastre como
+secret: se o valor também aparecer no nome dos artefatos, a proteção do GitHub pode
+suprimir os outputs usados pelo job de Release.
 
 Se o time já usa uma chave de distribuição, reutilize-a. Caso contrário, gere uma vez com
 o `keytool` do JDK, em um diretório protegido fora dos arquivos versionados:
@@ -97,7 +105,7 @@ keytool -genkeypair -v -keystore .local-signing/smartway-release.jks \
 base64 -w 0 .local-signing/smartway-release.jks | \
   gh secret set ANDROID_KEYSTORE_BASE64 --repo WayMakers-Hackaton/smartway-frontend
 gh secret set ANDROID_KEYSTORE_PASSWORD --repo WayMakers-Hackaton/smartway-frontend
-gh secret set ANDROID_KEY_ALIAS --body smartway --repo WayMakers-Hackaton/smartway-frontend
+gh variable set ANDROID_KEY_ALIAS --body smartway --repo WayMakers-Hackaton/smartway-frontend
 gh secret set ANDROID_KEY_PASSWORD --repo WayMakers-Hackaton/smartway-frontend
 ```
 

@@ -87,7 +87,7 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS || 'smartway' }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
@@ -104,7 +104,7 @@ jobs:
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/smartway-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS || 'smartway' }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           BUILD_NAME: ${{ steps.version.outputs.version_name }}
           BUILD_NUMBER: ${{ steps.version.outputs.version_code }}
@@ -123,10 +123,13 @@ jobs:
           set -euo pipefail
           apk="build/app/outputs/flutter-apk/app-release.apk"
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          apkanalyzer=$(find "$ANDROID_HOME/cmdline-tools" -name apkanalyzer -type f | sort -V | tail -n 1)
+          test -n "$apksigner"
+          test -n "$apkanalyzer"
           "$apksigner" verify --verbose --print-certs "$apk" | tee dist/signing-certificate.txt
-          test "$(apkanalyzer manifest version-name "$apk")" = "$BUILD_NAME"
-          test "$(apkanalyzer manifest version-code "$apk")" = "$BUILD_NUMBER"
-          test "$(apkanalyzer manifest application-id "$apk")" = 'br.com.smartway.smartway'
+          test "$("$apkanalyzer" manifest version-name "$apk")" = "$BUILD_NAME"
+          test "$("$apkanalyzer" manifest version-code "$apk")" = "$BUILD_NUMBER"
+          test "$("$apkanalyzer" manifest application-id "$apk")" = 'br.com.smartway.smartway'
           cp "$apk" "dist/$APK_NAME"
           (cd dist && sha256sum "$APK_NAME" > "$APK_NAME.sha256")
           {
