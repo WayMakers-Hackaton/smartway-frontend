@@ -10,10 +10,14 @@ class TituloSecao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: padding ?? const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: padding ?? const EdgeInsets.only(top: 20, bottom: 8),
         child: Semantics(
           header: true,
-          child: Text(texto, style: estilo ?? Theme.of(context).textTheme.titleLarge),
+          child: Text(
+            texto,
+            style: estilo ??
+                Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
         ),
       );
 }

@@ -6,10 +6,19 @@ import '../services/api/smartway_api_service.dart';
 
 /// Controller da tela Registrar: formulário da nova observação e histórico.
 ///
-/// As quatro respostas começam vazias (null) para ninguém enviar
-/// "não tem rampa" sem querer.
+/// Se o trecho já tem registro, as respostas vêm dele e a pessoa muda só o que
+/// estiver diferente. Sem registro, as quatro começam vazias (null) para
+/// ninguém enviar "não tem rampa" sem querer.
 class RegistrarController extends ChangeNotifier {
-  RegistrarController(this._api, this.trecho);
+  RegistrarController(this._api, this.trecho) {
+    final ultima = trecho.ultimaObservacao;
+    if (ultima != null) {
+      piso = ultima.piso;
+      temDegrau = ultima.temDegrau;
+      temRampa = ultima.temRampa;
+      bloqueado = ultima.bloqueado;
+    }
+  }
 
   final SmartWayApiService _api;
   final Trecho trecho;
@@ -36,6 +45,9 @@ class RegistrarController extends ChangeNotifier {
   bool get enviando => _enviando;
   ApiErro? get erroEnvio => _erroEnvio;
   bool get completo => piso != null && temDegrau != null && temRampa != null && bloqueado != null;
+
+  /// As respostas vieram do último registro do trecho.
+  bool get preenchidoComUltimo => trecho.ultimaObservacao != null;
 
   /// Campo apontado pela API no último erro (piso, temDegrau, descricao...).
   String? get campoComErro => _erroEnvio?.campo;

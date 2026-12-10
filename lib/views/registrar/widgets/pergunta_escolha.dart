@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/utils/formatters.dart';
 
 /// Pergunta de escolha obrigatória (botões segmentados de 48 dp).
-/// Começa sem resposta e mostra o erro com ícone + texto.
+/// Mostra o erro com ícone + texto. [emLinha] põe a pergunta à esquerda e os
+/// botões à direita (Sim/Não); sem ele, os botões ocupam a largura toda.
 class PerguntaEscolha<T> extends StatelessWidget {
   const PerguntaEscolha({
     super.key,
@@ -13,6 +14,7 @@ class PerguntaEscolha<T> extends StatelessWidget {
     required this.aoMudar,
     required this.faltando,
     this.erroApi,
+    this.emLinha = false,
   });
 
   final String titulo;
@@ -21,30 +23,35 @@ class PerguntaEscolha<T> extends StatelessWidget {
   final ValueChanged<T?> aoMudar;
   final bool faltando;
   final String? erroApi;
+  final bool emLinha;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final erro = erroApi ?? (faltando ? Formatters.of(context).l10n.escolhaUmaOpcao : null);
+    final rotulo = Text(titulo, style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700));
+    final botoes = SegmentedButton<T>(
+      showSelectedIcon: false,
+      emptySelectionAllowed: true,
+      segments: [
+        for (final (v, texto) in opcoes) ButtonSegment<T>(value: v, label: Text(texto)),
+      ],
+      selected: {if (valor != null) valor as T},
+      onSelectionChanged: (s) => aoMudar(s.isEmpty ? null : s.first),
+    );
+
     return Padding(
-      padding: const EdgeInsets.only(top: 20),
+      padding: EdgeInsets.only(top: emLinha ? 12 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(titulo, style: tema.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<T>(
-              style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
-              emptySelectionAllowed: true,
-              segments: [
-                for (final (v, rotulo) in opcoes) ButtonSegment<T>(value: v, label: Text(rotulo)),
-              ],
-              selected: {if (valor != null) valor as T},
-              onSelectionChanged: (s) => aoMudar(s.isEmpty ? null : s.first),
-            ),
-          ),
+          if (emLinha)
+            Row(children: [Expanded(child: rotulo), const SizedBox(width: 12), botoes])
+          else ...[
+            rotulo,
+            const SizedBox(height: 8),
+            SizedBox(width: double.infinity, child: botoes),
+          ],
           if (erro != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),

@@ -11,10 +11,10 @@ import '../../views/registrar/registrar_view.dart';
 
 /// Argumentos da rota de percurso.
 class PercursoArgs {
-  const PercursoArgs({required this.destino, required this.evitar});
+  const PercursoArgs({required this.destino, required this.perfil});
 
   final Destino destino;
-  final Set<Obstaculo> evitar;
+  final Perfil perfil;
 }
 
 /// Rotas nomeadas. Cada tela recebe o seu controller (MVC) via Provider.
@@ -25,27 +25,34 @@ class AppRoutes {
   static const percurso = '/percurso';
   static const registrar = '/registrar';
 
-  static Route<dynamic> gerar(RouteSettings settings) {
-    return MaterialPageRoute(
-      settings: settings,
-      builder: (context) => switch (settings.name) {
-        percurso => ChangeNotifierProvider(
-            create: (ctx) {
-              final args = settings.arguments as PercursoArgs;
-              return PercursoController(ctx.read(), args.destino, args.evitar)..carregar();
-            },
-            child: const PercursoView(),
+  // O tipo da rota tem de bater com o pushNamed<T>: o Registrar devolve `true`
+  // quando a observação foi enviada, então a rota dele é MaterialPageRoute<bool>.
+  static Route<dynamic> gerar(RouteSettings settings) => switch (settings.name) {
+        percurso => MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => ChangeNotifierProvider(
+              create: (ctx) {
+                final args = settings.arguments as PercursoArgs;
+                return PercursoController(ctx.read(), args.destino, args.perfil)
+                  ..carregar();
+              },
+              child: const PercursoView(),
+            ),
           ),
-        registrar => ChangeNotifierProvider(
-            create: (ctx) =>
-                RegistrarController(ctx.read(), settings.arguments as Trecho)..carregarHistorico(),
-            child: const RegistrarView(),
+        registrar => MaterialPageRoute<bool>(
+            settings: settings,
+            builder: (_) => ChangeNotifierProvider(
+              create: (ctx) => RegistrarController(ctx.read(), settings.arguments as Trecho)
+                ..carregarHistorico(),
+              child: const RegistrarView(),
+            ),
           ),
-        _ => ChangeNotifierProvider(
-            create: (ctx) => InicioController(ctx.read(), ctx.read())..carregar(),
-            child: const InicioView(),
+        _ => MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => ChangeNotifierProvider(
+              create: (ctx) => InicioController(ctx.read(), ctx.read())..carregar(),
+              child: const InicioView(),
+            ),
           ),
-      },
-    );
-  }
+      };
 }

@@ -13,19 +13,21 @@ extension StatusVisual on Status {
         Status.semInformacao => Icons.help_outline,
       };
 
+  /// Símbolo branco dentro do círculo colorido (lista e mapa).
+  IconData get simbolo => switch (this) {
+        Status.acessivel => Icons.check,
+        Status.barreira => Icons.block,
+        Status.desatualizado => Icons.schedule,
+        Status.semInformacao => Icons.question_mark,
+      };
+
   Color get cor => switch (this) {
         Status.acessivel => CoresStatus.acessivel,
         Status.barreira => CoresStatus.barreira,
         Status.desatualizado => CoresStatus.desatualizado,
         Status.semInformacao => CoresStatus.semInformacao,
       };
-}
 
-extension ObstaculoVisual on Obstaculo {
-  IconData get icone => switch (this) {
-        Obstaculo.degrau => Icons.stairs,
-        Obstaculo.bloqueio => Icons.do_not_disturb_on,
-        Obstaculo.semRampa => Icons.accessible_forward,
-        Obstaculo.pisoIrregular => Icons.terrain,
-      };
+  /// Fundo claro da mesma cor; o texto na [cor] continua acima de 4.5:1.
+  Color get fundo => Color.alphaBlend(cor.withAlpha(26), Colors.white);
 }

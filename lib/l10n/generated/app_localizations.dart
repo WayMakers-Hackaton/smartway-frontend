@@ -61,7 +61,8 @@ import 'app_localizations_pt.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -69,7 +70,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -81,7 +83,8 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -89,9 +92,7 @@ abstract class AppLocalizations {
   ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('pt')
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('pt')];
 
   /// No description provided for @appTitulo.
   ///
@@ -126,19 +127,19 @@ abstract class AppLocalizations {
   /// No description provided for @erroTimeout.
   ///
   /// In pt, this message translates to:
-  /// **'A API demorou para responder. Tente de novo.'**
+  /// **'O servidor demorou para responder. Tente de novo.'**
   String get erroTimeout;
 
   /// No description provided for @erroSemConexao.
   ///
   /// In pt, this message translates to:
-  /// **'Sem conexão com a API. Confira o Wi-Fi e o endereço do servidor.'**
+  /// **'Sem conexão com o servidor. Confira a internet e tente de novo.'**
   String get erroSemConexao;
 
   /// No description provided for @erroHttp.
   ///
   /// In pt, this message translates to:
-  /// **'Não foi possível concluir (erro {codigo}). Tente de novo.'**
+  /// **'Serviço indisponível no momento (erro {codigo}). Tente de novo.'**
   String erroHttp(int codigo);
 
   /// No description provided for @erroInesperado.
@@ -147,11 +148,11 @@ abstract class AppLocalizations {
   /// **'Algo deu errado. Tente de novo.'**
   String get erroInesperado;
 
-  /// No description provided for @inicioIntro.
+  /// No description provided for @inicioTitulo.
   ///
   /// In pt, this message translates to:
-  /// **'Veja se o caminho serve para você antes de sair de casa.'**
-  String get inicioIntro;
+  /// **'Para onde você vai?'**
+  String get inicioTitulo;
 
   /// No description provided for @inicioCarregando.
   ///
@@ -159,11 +160,17 @@ abstract class AppLocalizations {
   /// **'Carregando destinos'**
   String get inicioCarregando;
 
-  /// No description provided for @inicioParaOnde.
+  /// No description provided for @inicioEscolhaDestino.
   ///
   /// In pt, this message translates to:
-  /// **'Para onde você vai?'**
-  String get inicioParaOnde;
+  /// **'Escolha o destino'**
+  String get inicioEscolhaDestino;
+
+  /// No description provided for @inicioDestinoSemantica.
+  ///
+  /// In pt, this message translates to:
+  /// **'Destino: {destino}. Toque para trocar.'**
+  String inicioDestinoSemantica(String destino);
 
   /// No description provided for @inicioNenhumCaminho.
   ///
@@ -174,26 +181,80 @@ abstract class AppLocalizations {
   /// No description provided for @inicioSaindoDe.
   ///
   /// In pt, this message translates to:
-  /// **'Saindo de {origem}'**
+  /// **'Saindo de: {origem}'**
   String inicioSaindoDe(String origem);
 
-  /// No description provided for @inicioOQueEvitar.
+  /// No description provided for @inicioMeDesloco.
   ///
   /// In pt, this message translates to:
-  /// **'O que você precisa evitar?'**
-  String get inicioOQueEvitar;
+  /// **'Eu me desloco de'**
+  String get inicioMeDesloco;
 
-  /// No description provided for @inicioSalvoNoCelular.
+  /// No description provided for @inicioQueroEvitar.
   ///
   /// In pt, this message translates to:
-  /// **'Fica salvo só neste celular.'**
-  String get inicioSalvoNoCelular;
+  /// **'Quero evitar'**
+  String get inicioQueroEvitar;
 
-  /// No description provided for @inicioVerCaminhos.
+  /// No description provided for @inicioSalvo.
   ///
   /// In pt, this message translates to:
-  /// **'Ver caminhos'**
-  String get inicioVerCaminhos;
+  /// **'Fica salvo para a próxima vez.'**
+  String get inicioSalvo;
+
+  /// No description provided for @inicioVerCondicoes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver condições do caminho'**
+  String get inicioVerCondicoes;
+
+  /// No description provided for @deslocamentoCadeiraDeRodas.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadeira de rodas'**
+  String get deslocamentoCadeiraDeRodas;
+
+  /// No description provided for @deslocamentoAndadorOuMuletas.
+  ///
+  /// In pt, this message translates to:
+  /// **'Andador ou muletas'**
+  String get deslocamentoAndadorOuMuletas;
+
+  /// No description provided for @deslocamentoCarrinhoDeBebe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carrinho de bebê'**
+  String get deslocamentoCarrinhoDeBebe;
+
+  /// No description provided for @evitarDegraus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Degraus'**
+  String get evitarDegraus;
+
+  /// No description provided for @evitarBloqueios.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueios'**
+  String get evitarBloqueios;
+
+  /// No description provided for @evitarFaltaDeRampa.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta de rampa'**
+  String get evitarFaltaDeRampa;
+
+  /// No description provided for @evitarPisoIrregular.
+  ///
+  /// In pt, this message translates to:
+  /// **'Piso irregular'**
+  String get evitarPisoIrregular;
+
+  /// No description provided for @evitarSemInformacao.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trechos sem informação'**
+  String get evitarSemInformacao;
 
   /// No description provided for @obstaculoDegrau.
   ///
@@ -218,30 +279,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Piso irregular'**
   String get obstaculoPisoIrregular;
-
-  /// No description provided for @obstaculoDegrauDescricao.
-  ///
-  /// In pt, this message translates to:
-  /// **'Escada ou degrau no caminho'**
-  String get obstaculoDegrauDescricao;
-
-  /// No description provided for @obstaculoBloqueioDescricao.
-  ///
-  /// In pt, this message translates to:
-  /// **'Obra, carro ou objeto bloqueando'**
-  String get obstaculoBloqueioDescricao;
-
-  /// No description provided for @obstaculoSemRampaDescricao.
-  ///
-  /// In pt, this message translates to:
-  /// **'Falta rampa de acesso'**
-  String get obstaculoSemRampaDescricao;
-
-  /// No description provided for @obstaculoPisoIrregularDescricao.
-  ///
-  /// In pt, this message translates to:
-  /// **'Piso irregular ou sem calçada'**
-  String get obstaculoPisoIrregularDescricao;
 
   /// No description provided for @pisoRegular.
   ///
@@ -285,17 +322,29 @@ abstract class AppLocalizations {
   /// **'Sem informação'**
   String get statusSemInformacao;
 
-  /// No description provided for @statusSemantico.
-  ///
-  /// In pt, this message translates to:
-  /// **'Status: {status}'**
-  String statusSemantico(String status);
-
   /// No description provided for @percursoTitulo.
   ///
   /// In pt, this message translates to:
-  /// **'Até {destino}'**
-  String percursoTitulo(String destino);
+  /// **'{origem} → {destino}'**
+  String percursoTitulo(String origem, String destino);
+
+  /// No description provided for @percursoTituloSemantica.
+  ///
+  /// In pt, this message translates to:
+  /// **'De {origem} para {destino}'**
+  String percursoTituloSemantica(String origem, String destino);
+
+  /// No description provided for @percursoEvitar.
+  ///
+  /// In pt, this message translates to:
+  /// **'evitar {lista}'**
+  String percursoEvitar(String lista);
+
+  /// No description provided for @percursoNadaAEvitar.
+  ///
+  /// In pt, this message translates to:
+  /// **'nada marcado para evitar'**
+  String get percursoNadaAEvitar;
 
   /// No description provided for @percursoCarregando.
   ///
@@ -309,47 +358,29 @@ abstract class AppLocalizations {
   /// **'Nenhum caminho cadastrado para este destino.'**
   String get percursoNenhumCaminho;
 
+  /// No description provided for @percursoBarreiras.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{sem barreiras} =1{1 barreira} other{{quantidade} barreiras}}'**
+  String percursoBarreiras(int quantidade);
+
+  /// No description provided for @percursoSemConfirmacao.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade} sem confirmação'**
+  String percursoSemConfirmacao(int quantidade);
+
+  /// No description provided for @percursoSemConfirmacaoSemantica.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 trecho sem confirmação} other{{quantidade} trechos sem confirmação}}'**
+  String percursoSemConfirmacaoSemantica(int quantidade);
+
   /// No description provided for @percursoMapaSemantica.
   ///
   /// In pt, this message translates to:
   /// **'Mapa do caminho {nome}. Os mesmos trechos estão na lista abaixo.'**
   String percursoMapaSemantica(String nome);
-
-  /// No description provided for @percursoResumo.
-  ///
-  /// In pt, this message translates to:
-  /// **'{nome}: {distancia}, {quantidade, plural, =1{1 trecho} other{{quantidade} trechos}}'**
-  String percursoResumo(String nome, String distancia, int quantidade);
-
-  /// No description provided for @percursoVereditoBarreira.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tem barreira para você neste caminho.'**
-  String get percursoVereditoBarreira;
-
-  /// No description provided for @percursoVereditoIncerto.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma barreira conhecida, mas há trechos sem informação recente.'**
-  String get percursoVereditoIncerto;
-
-  /// No description provided for @percursoVereditoAcessivel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma barreira conhecida para você.'**
-  String get percursoVereditoAcessivel;
-
-  /// No description provided for @percursoContagem.
-  ///
-  /// In pt, this message translates to:
-  /// **'{quantidade} {status}'**
-  String percursoContagem(int quantidade, String status);
-
-  /// No description provided for @percursoContagemSemantica.
-  ///
-  /// In pt, this message translates to:
-  /// **'{quantidade, plural, =1{1 trecho} other{{quantidade} trechos}} {status}'**
-  String percursoContagemSemantica(int quantidade, String status);
 
   /// No description provided for @percursoPerfilVazio.
   ///
@@ -357,41 +388,47 @@ abstract class AppLocalizations {
   /// **'Você não marcou nada para evitar, então nenhum trecho aparece como barreira.'**
   String get percursoPerfilVazio;
 
-  /// No description provided for @percursoMotivo.
+  /// No description provided for @percursoVisto.
   ///
   /// In pt, this message translates to:
-  /// **'Motivo: {motivos}'**
-  String percursoMotivo(String motivos);
+  /// **'visto em {data}'**
+  String percursoVisto(String data);
 
-  /// No description provided for @percursoTrechoNumero.
+  /// No description provided for @percursoUltimoRegistro.
   ///
   /// In pt, this message translates to:
-  /// **'Trecho {numero}'**
-  String percursoTrechoNumero(int numero);
+  /// **'último registro em {data}'**
+  String percursoUltimoRegistro(String data);
 
-  /// No description provided for @trechoSemRegistro.
+  /// No description provided for @percursoNinguemRegistrou.
   ///
   /// In pt, this message translates to:
-  /// **'Ninguém registrou este trecho ainda.'**
-  String get trechoSemRegistro;
+  /// **'ninguém registrou ainda'**
+  String get percursoNinguemRegistrou;
 
-  /// No description provided for @trechoVisto.
+  /// No description provided for @percursoHistorico.
   ///
   /// In pt, this message translates to:
-  /// **'Visto em {quando}.'**
-  String trechoVisto(String quando);
+  /// **'Histórico'**
+  String get percursoHistorico;
 
-  /// No description provided for @trechoUltimaInformacao.
+  /// No description provided for @percursoTrechoDica.
   ///
   /// In pt, this message translates to:
-  /// **'Última informação em {quando}: {condicao}.'**
-  String trechoUltimaInformacao(String quando, String condicao);
+  /// **'ver histórico e registrar'**
+  String get percursoTrechoDica;
 
-  /// No description provided for @registrarObservacao.
+  /// No description provided for @percursoRegistrar.
   ///
   /// In pt, this message translates to:
-  /// **'Registrar observação'**
-  String get registrarObservacao;
+  /// **'Registrar o que encontrei'**
+  String get percursoRegistrar;
+
+  /// No description provided for @percursoQualTrecho.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em qual trecho?'**
+  String get percursoQualTrecho;
 
   /// No description provided for @observacaoRegistrada.
   ///
@@ -399,35 +436,71 @@ abstract class AppLocalizations {
   /// **'Observação registrada. Status atualizado.'**
   String get observacaoRegistrada;
 
+  /// No description provided for @registrarTitulo.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você encontrou?'**
+  String get registrarTitulo;
+
+  /// No description provided for @registrarStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'{status}: último registro {tempo}'**
+  String registrarStatus(String status, String tempo);
+
+  /// No description provided for @registrarStatusMotivos.
+  ///
+  /// In pt, this message translates to:
+  /// **'{status} ({motivos}): último registro {tempo}'**
+  String registrarStatusMotivos(String status, String motivos, String tempo);
+
+  /// No description provided for @registrarStatusSemRegistro.
+  ///
+  /// In pt, this message translates to:
+  /// **'{status}: ninguém registrou ainda'**
+  String registrarStatusSemRegistro(String status);
+
+  /// No description provided for @registrarJaPreenchido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já vem com o último registro. Mude só o que estiver diferente.'**
+  String get registrarJaPreenchido;
+
   /// No description provided for @registrarInstrucao.
   ///
   /// In pt, this message translates to:
-  /// **'Conte como o trecho está agora. A data é a de hoje e seu nome não é guardado.'**
+  /// **'Conte como o trecho está agora.'**
   String get registrarInstrucao;
+
+  /// No description provided for @registrarPrivacidade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data e local entram sozinhos. Seu nome não aparece, e o registro antigo continua no histórico.'**
+  String get registrarPrivacidade;
+
+  /// No description provided for @perguntaRampa.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem rampa?'**
+  String get perguntaRampa;
+
+  /// No description provided for @perguntaBloqueio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Está bloqueado?'**
+  String get perguntaBloqueio;
+
+  /// No description provided for @perguntaDegrau.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem degrau?'**
+  String get perguntaDegrau;
 
   /// No description provided for @perguntaPiso.
   ///
   /// In pt, this message translates to:
   /// **'Como está o piso?'**
   String get perguntaPiso;
-
-  /// No description provided for @perguntaDegrau.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tem degrau ou escada?'**
-  String get perguntaDegrau;
-
-  /// No description provided for @perguntaRampa.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tem rampa de acesso?'**
-  String get perguntaRampa;
-
-  /// No description provided for @perguntaBloqueio.
-  ///
-  /// In pt, this message translates to:
-  /// **'Está bloqueado (obra, carro, objeto)?'**
-  String get perguntaBloqueio;
 
   /// No description provided for @escolhaUmaOpcao.
   ///
@@ -450,7 +523,7 @@ abstract class AppLocalizations {
   /// No description provided for @detalhesDica.
   ///
   /// In pt, this message translates to:
-  /// **'Ex.: rampa com buraco no meio'**
+  /// **'Ex.: rachadura no meio, dá para passar com cuidado.'**
   String get detalhesDica;
 
   /// No description provided for @enviando.
@@ -465,17 +538,17 @@ abstract class AppLocalizations {
   /// **'Enviar observação'**
   String get enviarObservacao;
 
-  /// No description provided for @historicoTitulo.
-  ///
-  /// In pt, this message translates to:
-  /// **'Histórico deste trecho'**
-  String get historicoTitulo;
-
   /// No description provided for @historicoCarregando.
   ///
   /// In pt, this message translates to:
   /// **'Carregando histórico'**
   String get historicoCarregando;
+
+  /// No description provided for @historicoSemObstaculos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem obstáculos'**
+  String get historicoSemObstaculos;
 
   /// No description provided for @dataHora.
   ///
@@ -483,11 +556,11 @@ abstract class AppLocalizations {
   /// **'{data} às {hora}'**
   String dataHora(String data, String hora);
 
-  /// No description provided for @quandoComTempo.
+  /// No description provided for @dataHoraCurta.
   ///
   /// In pt, this message translates to:
-  /// **'{dataHora} ({tempo})'**
-  String quandoComTempo(String dataHora, String tempo);
+  /// **'{data} · {hora}'**
+  String dataHoraCurta(String data, String hora);
 
   /// No description provided for @tempoHoje.
   ///
@@ -506,6 +579,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'há {dias} dias'**
   String tempoDias(int dias);
+
+  /// No description provided for @tempoMeses.
+  ///
+  /// In pt, this message translates to:
+  /// **'há cerca de {meses} meses'**
+  String tempoMeses(int meses);
 
   /// No description provided for @condicaoPiso.
   ///
@@ -560,9 +639,16 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{valor} km'**
   String quilometros(String valor);
+
+  /// No description provided for @listaE.
+  ///
+  /// In pt, this message translates to:
+  /// **'{inicio} e {ultimo}'**
+  String listaE(String inicio, String ultimo);
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -571,24 +657,23 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['pt'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'pt': return AppLocalizationsPt();
+    case 'pt':
+      return AppLocalizationsPt();
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

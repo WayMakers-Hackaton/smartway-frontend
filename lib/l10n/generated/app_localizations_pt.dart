@@ -1,5 +1,5 @@
+// ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -24,44 +24,77 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nao => 'Não';
 
   @override
-  String get erroTimeout => 'A API demorou para responder. Tente de novo.';
+  String get erroTimeout => 'O servidor demorou para responder. Tente de novo.';
 
   @override
-  String get erroSemConexao => 'Sem conexão com a API. Confira o Wi-Fi e o endereço do servidor.';
+  String get erroSemConexao =>
+      'Sem conexão com o servidor. Confira a internet e tente de novo.';
 
   @override
   String erroHttp(int codigo) {
-    return 'Não foi possível concluir (erro $codigo). Tente de novo.';
+    return 'Serviço indisponível no momento (erro $codigo). Tente de novo.';
   }
 
   @override
   String get erroInesperado => 'Algo deu errado. Tente de novo.';
 
   @override
-  String get inicioIntro => 'Veja se o caminho serve para você antes de sair de casa.';
+  String get inicioTitulo => 'Para onde você vai?';
 
   @override
   String get inicioCarregando => 'Carregando destinos';
 
   @override
-  String get inicioParaOnde => 'Para onde você vai?';
+  String get inicioEscolhaDestino => 'Escolha o destino';
+
+  @override
+  String inicioDestinoSemantica(String destino) {
+    return 'Destino: $destino. Toque para trocar.';
+  }
 
   @override
   String get inicioNenhumCaminho => 'Nenhum caminho cadastrado ainda.';
 
   @override
   String inicioSaindoDe(String origem) {
-    return 'Saindo de $origem';
+    return 'Saindo de: $origem';
   }
 
   @override
-  String get inicioOQueEvitar => 'O que você precisa evitar?';
+  String get inicioMeDesloco => 'Eu me desloco de';
 
   @override
-  String get inicioSalvoNoCelular => 'Fica salvo só neste celular.';
+  String get inicioQueroEvitar => 'Quero evitar';
 
   @override
-  String get inicioVerCaminhos => 'Ver caminhos';
+  String get inicioSalvo => 'Fica salvo para a próxima vez.';
+
+  @override
+  String get inicioVerCondicoes => 'Ver condições do caminho';
+
+  @override
+  String get deslocamentoCadeiraDeRodas => 'Cadeira de rodas';
+
+  @override
+  String get deslocamentoAndadorOuMuletas => 'Andador ou muletas';
+
+  @override
+  String get deslocamentoCarrinhoDeBebe => 'Carrinho de bebê';
+
+  @override
+  String get evitarDegraus => 'Degraus';
+
+  @override
+  String get evitarBloqueios => 'Bloqueios';
+
+  @override
+  String get evitarFaltaDeRampa => 'Falta de rampa';
+
+  @override
+  String get evitarPisoIrregular => 'Piso irregular';
+
+  @override
+  String get evitarSemInformacao => 'Trechos sem informação';
 
   @override
   String get obstaculoDegrau => 'Degrau';
@@ -74,18 +107,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get obstaculoPisoIrregular => 'Piso irregular';
-
-  @override
-  String get obstaculoDegrauDescricao => 'Escada ou degrau no caminho';
-
-  @override
-  String get obstaculoBloqueioDescricao => 'Obra, carro ou objeto bloqueando';
-
-  @override
-  String get obstaculoSemRampaDescricao => 'Falta rampa de acesso';
-
-  @override
-  String get obstaculoPisoIrregularDescricao => 'Piso irregular ou sem calçada';
 
   @override
   String get pisoRegular => 'Regular';
@@ -109,20 +130,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String get statusSemInformacao => 'Sem informação';
 
   @override
-  String statusSemantico(String status) {
-    return 'Status: $status';
+  String percursoTitulo(String origem, String destino) {
+    return '$origem → $destino';
   }
 
   @override
-  String percursoTitulo(String destino) {
-    return 'Até $destino';
+  String percursoTituloSemantica(String origem, String destino) {
+    return 'De $origem para $destino';
   }
+
+  @override
+  String percursoEvitar(String lista) {
+    return 'evitar $lista';
+  }
+
+  @override
+  String get percursoNadaAEvitar => 'nada marcado para evitar';
 
   @override
   String get percursoCarregando => 'Carregando caminhos';
 
   @override
-  String get percursoNenhumCaminho => 'Nenhum caminho cadastrado para este destino.';
+  String get percursoNenhumCaminho =>
+      'Nenhum caminho cadastrado para este destino.';
+
+  @override
+  String percursoBarreiras(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade barreiras',
+      one: '1 barreira',
+      zero: 'sem barreiras',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String percursoSemConfirmacao(int quantidade) {
+    return '$quantidade sem confirmação';
+  }
+
+  @override
+  String percursoSemConfirmacaoSemantica(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade trechos sem confirmação',
+      one: '1 trecho sem confirmação',
+    );
+    return '$_temp0';
+  }
 
   @override
   String percursoMapaSemantica(String nome) {
@@ -130,87 +188,78 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String percursoResumo(String nome, String distancia, int quantidade) {
-    String _temp0 = intl.Intl.pluralLogic(
-      quantidade,
-      locale: localeName,
-      other: '$quantidade trechos',
-      one: '1 trecho',
-    );
-    return '$nome: $distancia, $_temp0';
+  String get percursoPerfilVazio =>
+      'Você não marcou nada para evitar, então nenhum trecho aparece como barreira.';
+
+  @override
+  String percursoVisto(String data) {
+    return 'visto em $data';
   }
 
   @override
-  String get percursoVereditoBarreira => 'Tem barreira para você neste caminho.';
-
-  @override
-  String get percursoVereditoIncerto => 'Nenhuma barreira conhecida, mas há trechos sem informação recente.';
-
-  @override
-  String get percursoVereditoAcessivel => 'Nenhuma barreira conhecida para você.';
-
-  @override
-  String percursoContagem(int quantidade, String status) {
-    return '$quantidade $status';
+  String percursoUltimoRegistro(String data) {
+    return 'último registro em $data';
   }
 
   @override
-  String percursoContagemSemantica(int quantidade, String status) {
-    String _temp0 = intl.Intl.pluralLogic(
-      quantidade,
-      locale: localeName,
-      other: '$quantidade trechos',
-      one: '1 trecho',
-    );
-    return '$_temp0 $status';
+  String get percursoNinguemRegistrou => 'ninguém registrou ainda';
+
+  @override
+  String get percursoHistorico => 'Histórico';
+
+  @override
+  String get percursoTrechoDica => 'ver histórico e registrar';
+
+  @override
+  String get percursoRegistrar => 'Registrar o que encontrei';
+
+  @override
+  String get percursoQualTrecho => 'Em qual trecho?';
+
+  @override
+  String get observacaoRegistrada =>
+      'Observação registrada. Status atualizado.';
+
+  @override
+  String get registrarTitulo => 'O que você encontrou?';
+
+  @override
+  String registrarStatus(String status, String tempo) {
+    return '$status: último registro $tempo';
   }
 
   @override
-  String get percursoPerfilVazio => 'Você não marcou nada para evitar, então nenhum trecho aparece como barreira.';
-
-  @override
-  String percursoMotivo(String motivos) {
-    return 'Motivo: $motivos';
+  String registrarStatusMotivos(String status, String motivos, String tempo) {
+    return '$status ($motivos): último registro $tempo';
   }
 
   @override
-  String percursoTrechoNumero(int numero) {
-    return 'Trecho $numero';
+  String registrarStatusSemRegistro(String status) {
+    return '$status: ninguém registrou ainda';
   }
 
   @override
-  String get trechoSemRegistro => 'Ninguém registrou este trecho ainda.';
+  String get registrarJaPreenchido =>
+      'Já vem com o último registro. Mude só o que estiver diferente.';
 
   @override
-  String trechoVisto(String quando) {
-    return 'Visto em $quando.';
-  }
+  String get registrarInstrucao => 'Conte como o trecho está agora.';
 
   @override
-  String trechoUltimaInformacao(String quando, String condicao) {
-    return 'Última informação em $quando: $condicao.';
-  }
+  String get registrarPrivacidade =>
+      'Data e local entram sozinhos. Seu nome não aparece, e o registro antigo continua no histórico.';
 
   @override
-  String get registrarObservacao => 'Registrar observação';
+  String get perguntaRampa => 'Tem rampa?';
 
   @override
-  String get observacaoRegistrada => 'Observação registrada. Status atualizado.';
+  String get perguntaBloqueio => 'Está bloqueado?';
 
   @override
-  String get registrarInstrucao => 'Conte como o trecho está agora. A data é a de hoje e seu nome não é guardado.';
+  String get perguntaDegrau => 'Tem degrau?';
 
   @override
   String get perguntaPiso => 'Como está o piso?';
-
-  @override
-  String get perguntaDegrau => 'Tem degrau ou escada?';
-
-  @override
-  String get perguntaRampa => 'Tem rampa de acesso?';
-
-  @override
-  String get perguntaBloqueio => 'Está bloqueado (obra, carro, objeto)?';
 
   @override
   String get escolhaUmaOpcao => 'Escolha uma opção.';
@@ -222,7 +271,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get detalhesRotulo => 'Detalhes (opcional)';
 
   @override
-  String get detalhesDica => 'Ex.: rampa com buraco no meio';
+  String get detalhesDica =>
+      'Ex.: rachadura no meio, dá para passar com cuidado.';
 
   @override
   String get enviando => 'Enviando...';
@@ -231,10 +281,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enviarObservacao => 'Enviar observação';
 
   @override
-  String get historicoTitulo => 'Histórico deste trecho';
+  String get historicoCarregando => 'Carregando histórico';
 
   @override
-  String get historicoCarregando => 'Carregando histórico';
+  String get historicoSemObstaculos => 'Sem obstáculos';
 
   @override
   String dataHora(String data, String hora) {
@@ -242,8 +292,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String quandoComTempo(String dataHora, String tempo) {
-    return '$dataHora ($tempo)';
+  String dataHoraCurta(String data, String hora) {
+    return '$data · $hora';
   }
 
   @override
@@ -255,6 +305,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String tempoDias(int dias) {
     return 'há $dias dias';
+  }
+
+  @override
+  String tempoMeses(int meses) {
+    return 'há cerca de $meses meses';
   }
 
   @override
@@ -288,5 +343,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String quilometros(String valor) {
     return '$valor km';
+  }
+
+  @override
+  String listaE(String inicio, String ultimo) {
+    return '$inicio e $ultimo';
   }
 }

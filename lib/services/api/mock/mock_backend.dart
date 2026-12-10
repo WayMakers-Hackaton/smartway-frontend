@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../../../core/utils/fuso.dart';
+
 /// Servidor falso, em memória, que imita a API do back (branch feat/api-smartway).
 ///
 /// Fonte: SmartWayController.java, Acessibilidade.java e data.sql. Devolve o
@@ -10,13 +12,14 @@ import 'package:http/testing.dart';
 /// funcionar igual com mock e com a API real.
 ///
 /// Diferenças conhecidas em relação ao back de hoje:
-/// - GET /destinos já devolve [{origem, destino}] (pedido ao back).
 /// - A regra de status existe aqui só para simular o servidor. O app nunca
 ///   calcula status fora deste arquivo.
 /// - Como no H2, os dados voltam ao seed quando o app reinicia.
 class MockBackend {
-  MockBackend({DateTime Function()? agora, this.latencia = const Duration(milliseconds: 350)})
-      : _agora = agora ?? DateTime.now {
+  MockBackend({
+    DateTime Function()? agora,
+    this.latencia = const Duration(milliseconds: 350),
+  }) : _agora = agora ?? DateTime.now {
     _semear();
   }
 
@@ -112,24 +115,25 @@ class MockBackend {
         return _json(200, [for (final t in _trechos) _avaliarTrecho(t, perfil)]);
       }
       if (partes.length == 3 && partes[0] == 'trechos' && partes[2] == 'observacoes') {
-        final id = int.tryParse(partes[1]);
-        if (id == null) throw _Erro(400, 'Valor inválido.', 'id');
-        if (!_trechos.any((t) => t['id'] == id)) {
-          throw _Erro(404, 'Trecho não encontrado.', 'id');
-        }
         if (req.method == 'GET') {
+          final id = _lerId(partes[1]);
+          _exigirTrecho(id);
           return _json(200, [for (final o in _historico(id)) _observacaoJson(o)]);
         }
         if (req.method == 'POST') {
           if (!(req.headers['content-type'] ?? '').contains('application/json')) {
-            // Igual ao Spring: 415 fora do formato {erro, campo}.
-            return _json(415, {'status': 415, 'error': 'Unsupported Media Type'});
+            return _spring(415, 'Unsupported Media Type', req);
           }
-          return _json(201, _observacaoJson(_registrar(id, req.body)));
+          // Mesma ordem do back (contrato, 3.5): o corpo é lido antes de conferir
+          // o trecho, então JSON inválido num trecho inexistente dá 400, não 404.
+          final id = _lerId(partes[1]);
+          final dados = _lerCorpo(req.body);
+          _exigirTrecho(id);
+          return _json(201, _observacaoJson(_registrar(id, dados)));
         }
-        return _json(405, {'status': 405, 'error': 'Method Not Allowed'});
+        return _spring(405, 'Method Not Allowed', req);
       }
-      return _json(404, {'status': 404, 'error': 'Not Found'});
+      return _spring(404, 'Not Found', req);
     } on _Erro catch (e) {
       return _json(e.status, {'erro': e.mensagem, 'campo': e.campo});
     }
@@ -141,15 +145,33 @@ class MockBackend {
         headers: {'content-type': 'application/json'},
       );
 
+  /// Erro fora do handler do back (415, 405, rota inexistente): formato padrão
+  /// do Spring Boot, sem `erro`/`campo`.
+  http.Response _spring(int status, String erro, http.Request req) => _json(status, {
+        'timestamp': _agora().toUtc().toIso8601String(),
+        'status': status,
+        'error': erro,
+        'path': req.url.path,
+      });
+
+  int _lerId(String texto) => int.tryParse(texto) ?? (throw _Erro(400, 'Valor inválido.', 'id'));
+
+  void _exigirTrecho(int id) {
+    if (!_trechos.any((t) => t['id'] == id)) throw _Erro(404, 'Trecho não encontrado.', 'id');
+  }
+
+  Object? _lerCorpo(String corpo) {
+    try {
+      return jsonDecode(corpo);
+    } on FormatException {
+      throw _Erro(400, 'Envie um corpo JSON válido.', 'corpo');
+    }
+  }
+
   // ---------------------------------------------------------------- regras
 
-  List<Map<String, String>> _destinos() {
-    final pares = {for (final r in _rotas) '${r['origem']}\u0000${r['destino']}'}.toList()..sort();
-    return [
-      for (final p in pares)
-        {'origem': p.split('\u0000')[0], 'destino': p.split('\u0000')[1]},
-    ];
-  }
+  /// Como o develop: só os nomes dos destinos, sem repetir, em ordem.
+  List<String> _destinos() => {for (final r in _rotas) r['destino'] as String}.toList()..sort();
 
   Set<String> _lerPerfil(String evitar) {
     if (evitar.trim().isEmpty) return {};
@@ -204,9 +226,9 @@ class MockBackend {
     var motivos = <String>[];
     if (ultima == null) {
       status = 'SEM_INFORMACAO';
-    } else if (_dataBrasilia(ultima['observadoEm'] as DateTime)
+    } else if (diaEmSaoPaulo(ultima['observadoEm'] as DateTime)
         .add(const Duration(days: diasDesatualizado))
-        .isBefore(_dataBrasilia(_agora()))) {
+        .isBefore(diaEmSaoPaulo(_agora()))) {
       status = 'DESATUALIZADO';
     } else {
       // Mesma ordem do enum Obstaculo no back.
@@ -231,13 +253,7 @@ class MockBackend {
     };
   }
 
-  Map<String, dynamic> _registrar(int trechoId, String corpo) {
-    Object? dados;
-    try {
-      dados = jsonDecode(corpo);
-    } on FormatException {
-      throw _Erro(400, 'Envie um corpo JSON válido.', 'corpo');
-    }
+  Map<String, dynamic> _registrar(int trechoId, Object? dados) {
     if (dados is! Map<String, dynamic>) throw _Erro(400, 'Envie um objeto JSON.', 'corpo');
 
     final piso = dados['piso'];
@@ -248,9 +264,8 @@ class MockBackend {
       throw _Erro(400, 'Use REGULAR, IRREGULAR ou SEM_CALCADA.', 'piso');
     }
     bool booleano(String campo) {
-      final v = dados as Map<String, dynamic>;
-      if (v[campo] is! bool) throw _Erro(400, 'Informe true ou false.', campo);
-      return v[campo] as bool;
+      if (dados[campo] is! bool) throw _Erro(400, 'Informe true ou false.', campo);
+      return dados[campo] as bool;
     }
 
     final temDegrau = booleano('temDegrau');
@@ -287,18 +302,9 @@ class MockBackend {
         'observadoEm': _isoBrasilia(o['observadoEm'] as DateTime),
       };
 
-  // ---------------------------------------------------------------- datas (America/Sao_Paulo, -03:00)
-
-  static DateTime _brasilia(DateTime d) => d.toUtc().subtract(const Duration(hours: 3));
-
-  static DateTime _dataBrasilia(DateTime d) {
-    final b = _brasilia(d);
-    return DateTime.utc(b.year, b.month, b.day);
-  }
-
-  /// Ex.: 2026-12-07T00:31:00.000000-03:00, como o Jackson do back.
+  /// Ex.: 2026-12-07T16:15:17.123456-03:00, como o Jackson do back.
   static String _isoBrasilia(DateTime d) {
-    final b = _brasilia(d);
+    final b = emSaoPaulo(d);
     String dois(int n) => n.toString().padLeft(2, '0');
     final micro = (b.millisecond * 1000 + b.microsecond).toString().padLeft(6, '0');
     return '${b.year.toString().padLeft(4, '0')}-${dois(b.month)}-${dois(b.day)}'

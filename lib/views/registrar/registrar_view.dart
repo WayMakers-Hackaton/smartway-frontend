@@ -4,13 +4,13 @@ import 'package:provider/provider.dart';
 import '../../controllers/registrar_controller.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/models.dart';
+import '../shared/widgets/cabecalho.dart';
 import '../shared/widgets/erro_com_retry.dart';
-import '../shared/widgets/selo_status.dart';
-import '../shared/widgets/titulo_secao.dart';
-import 'widgets/historico_lista.dart';
+import '../shared/widgets/rodape.dart';
+import 'widgets/cartao_historico.dart';
 import 'widgets/pergunta_escolha.dart';
 
-/// Tela 3: nova observação de um trecho, com o histórico dele embaixo.
+/// Tela 3: nova observação de um trecho, com o histórico dele em cima.
 /// Ao registrar, volta para o percurso com `true` para recarregar os status.
 class RegistrarView extends StatefulWidget {
   const RegistrarView({super.key});
@@ -41,7 +41,7 @@ class _RegistrarViewState extends State<RegistrarView> {
     final f = Formatters.of(context);
     final l10n = f.l10n;
     final tema = Theme.of(context);
-    final t = c.trecho;
+    final secundario = tema.colorScheme.onSurfaceVariant;
     final erroApi = c.erroEnvio == null ? null : mensagemDeErro(l10n, c.erroEnvio);
     String? erroDo(String campo) => c.campoComErro == campo ? erroApi : null;
     final erroGeral = !c.completo && c.tentouEnviar
@@ -50,89 +50,113 @@ class _RegistrarViewState extends State<RegistrarView> {
     final simNao = [(true, l10n.sim), (false, l10n.nao)];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.registrarObservacao)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      body: Column(
         children: [
-          TituloSecao(t.nome, estilo: tema.textTheme.headlineSmall, padding: EdgeInsets.zero),
-          const SizedBox(height: 8),
-          Row(children: [
-            SeloStatus(t.status),
-            const SizedBox(width: 8),
-            Text(f.distancia(t.comprimentoM)),
+          Cabecalho(titulo: l10n.registrarTitulo, voltar: true),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: [
+                const CartaoHistorico(),
+                const SizedBox(height: 16),
+                Text(
+                  c.preenchidoComUltimo ? l10n.registrarJaPreenchido : l10n.registrarInstrucao,
+                  style: tema.textTheme.bodyMedium?.copyWith(color: secundario),
+                ),
+                PerguntaEscolha<bool>(
+                  titulo: l10n.perguntaRampa,
+                  opcoes: simNao,
+                  valor: c.temRampa,
+                  aoMudar: c.definirRampa,
+                  faltando: c.tentouEnviar && c.temRampa == null,
+                  erroApi: erroDo('temRampa'),
+                  emLinha: true,
+                ),
+                PerguntaEscolha<bool>(
+                  titulo: l10n.perguntaBloqueio,
+                  opcoes: simNao,
+                  valor: c.bloqueado,
+                  aoMudar: c.definirBloqueado,
+                  faltando: c.tentouEnviar && c.bloqueado == null,
+                  erroApi: erroDo('bloqueado'),
+                  emLinha: true,
+                ),
+                PerguntaEscolha<bool>(
+                  titulo: l10n.perguntaDegrau,
+                  opcoes: simNao,
+                  valor: c.temDegrau,
+                  aoMudar: c.definirDegrau,
+                  faltando: c.tentouEnviar && c.temDegrau == null,
+                  erroApi: erroDo('temDegrau'),
+                  emLinha: true,
+                ),
+                PerguntaEscolha<Piso>(
+                  titulo: l10n.perguntaPiso,
+                  opcoes: [for (final p in Piso.values) (p, f.piso(p))],
+                  valor: c.piso,
+                  aoMudar: c.definirPiso,
+                  faltando: c.tentouEnviar && c.piso == null,
+                  erroApi: erroDo('piso'),
+                ),
+                const SizedBox(height: 24),
+                TextField(
+                  controller: _descricao,
+                  maxLength: 280,
+                  maxLines: 3,
+                  minLines: 2,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: l10n.detalhesRotulo,
+                    hintText: l10n.detalhesDica,
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    alignLabelWithHint: true,
+                    errorText: erroDo('descricao'),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.lock_outline, size: 18, color: secundario),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.registrarPrivacidade,
+                        style: tema.textTheme.bodySmall?.copyWith(color: secundario),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Rodape(children: [
+            if (erroGeral != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Row(children: [
+                    Icon(Icons.error_outline, color: tema.colorScheme.error),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(erroGeral, style: TextStyle(color: tema.colorScheme.error)),
+                    ),
+                  ]),
+                ),
+              ),
+            FilledButton(
+              onPressed: c.enviando ? null : () => _enviar(c),
+              child: c.enviando
+                  ? Row(mainAxisSize: MainAxisSize.min, children: [
+                      const SizedBox.square(
+                          dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                      const SizedBox(width: 12),
+                      Text(l10n.enviando),
+                    ])
+                  : Text(l10n.enviarObservacao),
+            ),
           ]),
-          const SizedBox(height: 16),
-          Text(l10n.registrarInstrucao, style: tema.textTheme.bodyLarge),
-          PerguntaEscolha<Piso>(
-            titulo: l10n.perguntaPiso,
-            opcoes: [for (final p in Piso.values) (p, f.piso(p))],
-            valor: c.piso,
-            aoMudar: c.definirPiso,
-            faltando: c.tentouEnviar && c.piso == null,
-            erroApi: erroDo('piso'),
-          ),
-          PerguntaEscolha<bool>(
-            titulo: l10n.perguntaDegrau,
-            opcoes: simNao,
-            valor: c.temDegrau,
-            aoMudar: c.definirDegrau,
-            faltando: c.tentouEnviar && c.temDegrau == null,
-            erroApi: erroDo('temDegrau'),
-          ),
-          PerguntaEscolha<bool>(
-            titulo: l10n.perguntaRampa,
-            opcoes: simNao,
-            valor: c.temRampa,
-            aoMudar: c.definirRampa,
-            faltando: c.tentouEnviar && c.temRampa == null,
-            erroApi: erroDo('temRampa'),
-          ),
-          PerguntaEscolha<bool>(
-            titulo: l10n.perguntaBloqueio,
-            opcoes: simNao,
-            valor: c.bloqueado,
-            aoMudar: c.definirBloqueado,
-            faltando: c.tentouEnviar && c.bloqueado == null,
-            erroApi: erroDo('bloqueado'),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _descricao,
-            maxLength: 280,
-            maxLines: 3,
-            minLines: 2,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l10n.detalhesRotulo,
-              hintText: l10n.detalhesDica,
-              border: const OutlineInputBorder(),
-              errorText: erroDo('descricao'),
-            ),
-          ),
-          if (erroGeral != null) ...[
-            const SizedBox(height: 8),
-            Semantics(
-              liveRegion: true,
-              child: Row(children: [
-                Icon(Icons.error_outline, color: tema.colorScheme.error),
-                const SizedBox(width: 8),
-                Expanded(child: Text(erroGeral, style: TextStyle(color: tema.colorScheme.error))),
-              ]),
-            ),
-          ],
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-            onPressed: c.enviando ? null : () => _enviar(c),
-            icon: c.enviando
-                ? const SizedBox.square(
-                    dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.send),
-            label: Text(c.enviando ? l10n.enviando : l10n.enviarObservacao),
-          ),
-          const SizedBox(height: 16),
-          TituloSecao(l10n.historicoTitulo, padding: const EdgeInsets.symmetric(vertical: 8)),
-          const HistoricoLista(),
         ],
       ),
     );

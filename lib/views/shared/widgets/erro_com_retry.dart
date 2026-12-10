@@ -21,6 +21,9 @@ class ErroComRetry extends StatelessWidget {
   final Object? erro;
   final VoidCallback aoTentar;
 
+  static bool _semRede(Object? erro) =>
+      erro is ApiErro && (erro.tipo == TipoErroApi.semConexao || erro.tipo == TipoErroApi.timeout);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -31,7 +34,8 @@ class ErroComRetry extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.wifi_off, size: 48, color: tema.colorScheme.error),
+            Icon(_semRede(erro) ? Icons.wifi_off : Icons.error_outline,
+                size: 48, color: tema.colorScheme.error),
             const SizedBox(height: 12),
             Text(mensagemDeErro(l10n, erro),
                 textAlign: TextAlign.center, style: tema.textTheme.bodyLarge),

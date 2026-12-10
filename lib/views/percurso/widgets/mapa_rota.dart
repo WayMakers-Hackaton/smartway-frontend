@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/geo.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../models/models.dart';
 import '../../shared/status_visual.dart';
-import '../../shared/widgets/numero_trecho.dart';
+import '../../shared/widgets/marca_status.dart';
 
 /// Mapa OSM com cada trecho colorido por status. Além da cor, o traço muda
-/// (contínuo, tracejado, pontilhado) e cada trecho tem o número da lista.
+/// (contínuo, tracejado, pontilhado) e cada trecho tem o símbolo do status.
 class MapaRota extends StatelessWidget {
   const MapaRota({super.key, required this.rota});
 
@@ -22,17 +24,56 @@ class MapaRota extends StatelessWidget {
 
   static LatLng _ponto(Coordenada c) => LatLng(c.lat, c.lng);
 
-  static LatLng _meio(Trecho t) {
-    final a = t.coordenadas.first;
-    final b = t.coordenadas.last;
-    return LatLng((a.lat + b.lat) / 2, (a.lng + b.lng) / 2);
-  }
+  /// Ponto (origem preta, destino azul) com o nome embaixo.
+  static List<Marker> _lugar(LatLng ponto, String nome, Color cor) => [
+        Marker(
+          point: ponto,
+          width: 16,
+          height: 16,
+          child: Container(
+            decoration: BoxDecoration(
+              color: cor,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+          ),
+        ),
+        Marker(
+          point: ponto,
+          width: 160,
+          height: 36,
+          alignment: Alignment.bottomCenter,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(4),
+                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 2)],
+              ),
+              child: Text(
+                nome,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.w700, color: Colors.black87),
+              ),
+            ),
+          ),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
-    final todos = [for (final t in rota.trechos) ...t.coordenadas.map(_ponto)];
+    final trechos = [for (final t in rota.trechos) if (t.coordenadas.isNotEmpty) t];
+    final todos = [for (final t in trechos) ...t.coordenadas.map(_ponto)];
+    final mapa = Formatters.of(context).l10n.percursoMapaSemantica(rota.nome);
+    if (todos.isEmpty) return Semantics(label: mapa, child: const ColoredBox(color: Colors.white));
+
     return Semantics(
-      label: Formatters.of(context).l10n.percursoMapaSemantica(rota.nome),
+      label: mapa,
       excludeSemantics: true,
       child: FlutterMap(
         options: MapOptions(
@@ -52,7 +93,7 @@ class MapaRota extends StatelessWidget {
           ),
           PolylineLayer(
             polylines: [
-              for (final t in rota.trechos)
+              for (final t in trechos)
                 Polyline(
                   points: t.coordenadas.map(_ponto).toList(),
                   color: t.status.cor,
@@ -65,12 +106,14 @@ class MapaRota extends StatelessWidget {
           ),
           MarkerLayer(
             markers: [
-              for (var i = 0; i < rota.trechos.length; i++)
+              ..._lugar(_ponto(trechos.first.coordenadas.first), rota.origem, Colors.black),
+              ..._lugar(_ponto(trechos.last.coordenadas.last), rota.destino, AppTheme.azul),
+              for (final t in trechos)
                 Marker(
-                  point: _meio(rota.trechos[i]),
-                  width: 30,
-                  height: 30,
-                  child: NumeroTrecho(i + 1, rota.trechos[i].status),
+                  point: _ponto(pontoMedio(t.coordenadas)),
+                  width: 28,
+                  height: 28,
+                  child: MarcaStatus(t.status, tamanho: 28),
                 ),
             ],
           ),

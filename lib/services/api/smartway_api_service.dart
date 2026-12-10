@@ -15,33 +15,41 @@ export 'api_erro.dart';
 ///
 /// O mesmo código serve para a API real e para o mock: no mock, o [http.Client]
 /// é trocado por um servidor falso em memória ([MockBackend]) que devolve o
-/// mesmo JSON do back. Assim a troca mock -> HTTP real é só a flag em [AppConfig].
+/// mesmo JSON do back. Assim a troca mock -> HTTP real é só a flag em [ConfigApi].
 class SmartWayApiService {
   SmartWayApiService({required this.baseUrl, required http.Client cliente})
       : _cliente = cliente;
 
-  /// Escolhe mock ou HTTP real conforme [AppConfig].
-  factory SmartWayApiService.daConfig() => AppConfig.usarMock
+  /// Escolhe mock ou HTTP real conforme [ConfigApi].
+  factory SmartWayApiService.daConfig(ConfigApi config) => config.usarMock
       ? SmartWayApiService(baseUrl: MockBackend.baseUrl, cliente: MockBackend().cliente())
-      : SmartWayApiService(baseUrl: AppConfig.apiUrl, cliente: http.Client());
+      : SmartWayApiService(baseUrl: config.apiUrl, cliente: http.Client());
 
   final String baseUrl;
   final http.Client _cliente;
 
-  static const _timeout = Duration(seconds: 10);
+  static const _timeout = Duration(seconds: 15);
 
+  /// O develop devolve só os nomes (`["Praça Central"]`); a origem é
+  /// [Destino.origemPadrao]. Ver [Destino.daApi].
   Future<List<Destino>> destinos() async {
     final json = await _get('/destinos') as List;
-    return [for (final d in json) Destino.fromJson(d as Map<String, dynamic>)];
+    return [for (final d in json) Destino.daApi(d)];
   }
 
   Future<List<Rota>> rotas(Destino destino, Set<Obstaculo> evitar) async {
     final json = await _get('/rotas', {
       'origem': destino.origem,
       'destino': destino.destino,
-      if (evitar.isNotEmpty) 'evitar': evitarParaApi(evitar),
+      ..._evitar(evitar),
     }) as List;
     return [for (final r in json) Rota.fromJson(r as Map<String, dynamic>)];
+  }
+
+  /// Todos os trechos, avaliados para o mesmo `evitar` de [rotas]. Nenhuma tela usa hoje.
+  Future<List<Trecho>> trechos(Set<Obstaculo> evitar) async {
+    final json = await _get('/trechos', _evitar(evitar)) as List;
+    return [for (final t in json) Trecho.fromJson(t as Map<String, dynamic>)];
   }
 
   Future<List<Observacao>> historico(int trechoId) async {
@@ -59,9 +67,13 @@ class SmartWayApiService {
     return Observacao.fromJson(json as Map<String, dynamic>);
   }
 
+  /// `evitar` só vai quando a pessoa marcou algo.
+  static Map<String, String> _evitar(Set<Obstaculo> evitar) =>
+      evitar.isEmpty ? const {} : {'evitar': evitarParaApi(evitar)};
+
   Uri _uri(String caminho, [Map<String, String>? query]) {
     final uri = Uri.parse('$baseUrl$caminho');
-    return query == null ? uri : uri.replace(queryParameters: query);
+    return (query == null || query.isEmpty) ? uri : uri.replace(queryParameters: query);
   }
 
   Future<Object?> _get(String caminho, [Map<String, String>? query]) =>
@@ -74,7 +86,8 @@ class SmartWayApiService {
       resposta = await requisicao().timeout(_timeout);
     } on TimeoutException {
       throw const ApiErro(TipoErroApi.timeout);
-    } on SocketException {
+    } on IOException {
+      // SocketException (sem rede, DNS) e HandshakeException (TLS do HTTPS).
       throw const ApiErro(TipoErroApi.semConexao);
     } on http.ClientException {
       throw const ApiErro(TipoErroApi.semConexao);

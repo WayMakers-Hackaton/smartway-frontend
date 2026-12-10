@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/models.dart';
 
 /// Perfil de quem usa o app. Fica só no aparelho (sem login, sem dado de saúde
-/// no servidor) e vai como parâmetro `evitar` em cada consulta.
+/// no servidor); só o `evitar` vai como parâmetro em cada consulta.
 class PerfilService {
   PerfilService(this._prefs);
 
@@ -13,8 +13,16 @@ class PerfilService {
   final SharedPreferences _prefs;
 
   static const _chaveEvitar = 'perfil.evitar';
+  static const _chaveDeslocamento = 'perfil.deslocamento';
+  static const _chaveSemInformacao = 'perfil.evitarSemInformacao';
   static const _chaveOrigem = 'ultimo.origem';
   static const _chaveDestino = 'ultimo.destino';
+
+  Perfil get perfil => Perfil(
+        deslocamento: deslocamento,
+        evitar: evitar,
+        evitarSemInformacao: evitarSemInformacao,
+      );
 
   Set<Obstaculo> get evitar {
     final salvos = _prefs.getStringList(_chaveEvitar) ?? const [];
@@ -26,6 +34,18 @@ class PerfilService {
 
   Future<void> salvarEvitar(Set<Obstaculo> evitar) =>
       _prefs.setStringList(_chaveEvitar, [for (final o in evitar) o.api]);
+
+  Deslocamento? get deslocamento =>
+      Deslocamento.values.asNameMap()[_prefs.getString(_chaveDeslocamento)];
+
+  Future<void> salvarDeslocamento(Deslocamento? d) => d == null
+      ? _prefs.remove(_chaveDeslocamento)
+      : _prefs.setString(_chaveDeslocamento, d.name);
+
+  bool get evitarSemInformacao => _prefs.getBool(_chaveSemInformacao) ?? false;
+
+  Future<void> salvarEvitarSemInformacao(bool marcado) =>
+      _prefs.setBool(_chaveSemInformacao, marcado);
 
   Destino? get ultimoDestino {
     final origem = _prefs.getString(_chaveOrigem);

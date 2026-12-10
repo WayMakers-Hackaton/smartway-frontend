@@ -9,6 +9,9 @@ class Resumo {
 
   int quantos(Status status) => porStatus[status] ?? 0;
 
+  /// Trechos que ninguém confirmou há pouco tempo (desatualizados ou sem informação).
+  int get semConfirmacao => quantos(Status.desatualizado) + quantos(Status.semInformacao);
+
   factory Resumo.fromJson(Map<String, dynamic> json) => Resumo(
         totalMetros: (json['totalMetros'] as num).toInt(),
         porStatus: {

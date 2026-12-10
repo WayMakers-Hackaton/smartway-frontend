@@ -50,14 +50,15 @@ class NovaObservacao {
   final bool bloqueado;
   final String? descricao;
 
+  /// `descricao` só vai quando tem texto; vazia ou só espaços fica de fora.
   Map<String, dynamic> toJson() {
-    final texto = descricao?.trim();
+    final texto = descricao?.trim() ?? '';
     return {
       'piso': piso.api,
       'temDegrau': temDegrau,
       'temRampa': temRampa,
       'bloqueado': bloqueado,
-      'descricao': (texto == null || texto.isEmpty) ? null : texto,
+      if (texto.isNotEmpty) 'descricao': texto,
     };
   }
 }
