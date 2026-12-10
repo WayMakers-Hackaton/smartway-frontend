@@ -12,16 +12,19 @@ preciso subir o back na sua máquina.
 
 ## 1. Instalar o APK no celular
 
-Alguém do time gera o APK (seção 5) e manda o arquivo `app-release.apk` (WhatsApp, Drive etc.).
+Baixe o APK em **GitHub → Actions → Frontend CI → execução → Artifacts** e extraia o ZIP.
+Versões estáveis criadas por tags também ficam em **Releases**. O arquivo tem um nome como
+`smartway-1.0.0-develop.42-build.42-attempt.1-a1b2c3d.apk`. Também é possível gerar localmente (seção 5).
 
 1. No celular Android, abra o arquivo.
 2. Se o Android pedir, permita **instalar apps desta fonte**.
-3. Se o Play Protect avisar que o app é desconhecido, toque em **Instalar mesmo assim**. O APK não vem da
-   Play Store e é assinado com uma chave de teste.
+3. Confira a origem do arquivo: o APK não vem da Play Store. Os APKs da pipeline usam uma chave fixa
+   de distribuição; os gerados localmente sem configuração usam a chave de teste da máquina.
 4. Abra o SmartWay com internet ligada (Wi-Fi ou dados móveis).
 
-Se você já tinha uma versão e a instalação falhar ("App não instalado"), desinstale o SmartWay antigo e
-instale de novo. Isso acontece quando os dois APKs foram gerados em computadores diferentes.
+Os APKs da pipeline atualizam as instalações anteriores da própria pipeline. Ao migrar de um APK
+local com outra assinatura, será necessário desinstalar o antigo uma vez, removendo os dados locais.
+O Android também pode recusar APKs com número de build inferior ao instalado.
 
 ## 2. Preparar a máquina (uma vez)
 
@@ -74,6 +77,13 @@ Com o app aberto, use estas teclas no terminal do `flutter run`:
 5. Rode `flutter run`. Com mais de um dispositivo conectado, escolha um: `flutter run -d <id>`.
 
 ## 5. Gerar o APK para o time
+
+A pipeline gera o APK automaticamente em pushes para `develop`, `main` e `feat/**`, após análise
+e testes. Ela também pode ser iniciada em **Actions → Frontend CI → Run workflow**.
+O [guia da pipeline Android](docs/pipeline-android.md) explica os secrets de assinatura,
+o versionamento e a criação de Releases com tags como `v1.0.0`.
+
+Para gerar na sua máquina:
 
 ```bash
 flutter build apk --release
