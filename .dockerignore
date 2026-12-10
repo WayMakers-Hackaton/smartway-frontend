@@ -1,0 +1,9 @@
+build/
+.dart_tool/
+.idea/
+.vscode/
+android/.gradle/
+android/local.properties
+ios/
+saida/
+*.iml
