@@ -7,3 +7,9 @@ android/local.properties
 ios/
 saida/
 *.iml
+.git/
+.local-signing/
+dist/
+**/*.jks
+**/*.keystore
+android/key.properties

@@ -12,6 +12,14 @@ if (file("google-services.json").exists()) {
     apply plugin: "com.google.gms.google-services"
 }
 
+// CI usa sempre a mesma chave para permitir atualizar o APK já instalado.
+// As credenciais ficam em secrets do Actions, sem key.properties no repositório.
+def releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+def hasReleaseKeystore = releaseKeystorePath != null && !releaseKeystorePath.isBlank()
+if (System.getenv("CI") == "true" && !hasReleaseKeystore) {
+    throw new GradleException("CI requires ANDROID_KEYSTORE_PATH and Android signing secrets. See docs/pipeline-android.md")
+}
+
 android {
     namespace = "br.com.smartway.smartway"
     compileSdk = flutter.compileSdkVersion
@@ -34,10 +42,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile = file(releaseKeystorePath)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Hackathon: assinatura debug, sem keystore para gerenciar.
-            signingConfig = signingConfigs.debug
+            // Build local continua disponível com a chave de desenvolvimento.
+            signingConfig = hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
         }
     }
 }
