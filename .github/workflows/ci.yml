@@ -17,7 +17,6 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.47.6'
-  API_BASE_URL: ${{ vars.API_BASE_URL || 'https://smartway-develop.devopsenac.com/api' }}
 
 jobs:
   checks:
@@ -63,7 +62,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Resolve APK version
+      - name: Resolve APK version and API environment
         id: version
         run: python3 scripts/apk_version.py
 
@@ -82,6 +81,14 @@ jobs:
 
       - name: Install locked dependencies
         run: flutter pub get --enforce-lockfile
+
+      - name: Verify compiled API configuration
+        run: |
+          flutter test test/core/build_config_test.dart \
+            --dart-define=CI_BUILD_CONFIG=true \
+            --dart-define="EXPECTED_API_BASE_URL=$API_BASE_URL" \
+            --dart-define="API_BASE_URL=$API_BASE_URL" \
+            --dart-define=REMOTE_CONFIG=false
 
       - name: Restore fixed signing key
         env:
@@ -112,7 +119,8 @@ jobs:
           flutter build apk --release \
             --build-name="$BUILD_NAME" \
             --build-number="$BUILD_NUMBER" \
-            --dart-define="API_BASE_URL=$API_BASE_URL"
+            --dart-define="API_BASE_URL=$API_BASE_URL" \
+            --dart-define=REMOTE_CONFIG=false
 
       - name: Verify APK and package artifact
         env:
@@ -137,6 +145,7 @@ jobs:
             echo "- Versão: \`$BUILD_NAME\` (versionCode \`$BUILD_NUMBER\`)"
             echo "- Arquivo: \`$APK_NAME\`"
             echo "- API de build: $API_BASE_URL"
+            echo "- Ambiente da API: $API_ENVIRONMENT (Remote Config desativado)"
             echo "- Commit: \`$GITHUB_SHA\`"
           } >> "$GITHUB_STEP_SUMMARY"
 

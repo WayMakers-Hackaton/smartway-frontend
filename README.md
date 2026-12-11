@@ -3,8 +3,9 @@
 App do SmartWay para o hackathon Devs2Blu (Desafio 3: acessibilidade nos trajetos urbanos). Mostra, antes
 de sair de casa, se cada trecho de um caminho serve para quem tem mobilidade reduzida.
 
-O app usa a API de develop (`https://smartway-develop.devopsenac.com/api`), que já está na internet: não é
-preciso subir o back na sua máquina.
+Os APKs da pipeline usam a API de produção quando gerados pela `main` e a API de
+desenvolvimento quando gerados pela `develop`. As duas APIs já estão na internet:
+não é preciso subir o back na sua máquina. O desenvolvimento local usa develop por padrão.
 
 **Por onde começar:**
 - Só quer usar o app no celular: seção 1.
@@ -80,6 +81,9 @@ Com o app aberto, use estas teclas no terminal do `flutter run`:
 
 A pipeline gera o APK automaticamente em pushes para `develop`, `main` e `feat/**`, após análise
 e testes. Ela também pode ser iniciada em **Actions → Frontend CI → Run workflow**.
+O APK da `main` usa `https://smartway.devopsenac.com/api`; o da `develop` usa
+`https://smartway-develop.devopsenac.com/api`. Tags de release usam produção e features usam
+develop. Os APKs da CI desativam o Firebase Remote Config para preservar essa seleção.
 O [guia da pipeline Android](docs/pipeline-android.md) explica os secrets de assinatura,
 o versionamento e a criação de Releases com tags como `v1.0.0`.
 
@@ -101,7 +105,7 @@ docker build --output type=local,dest=./saida .
 
 ## 6. Usar outra API
 
-Por padrão o app usa a API de develop. Para trocar, passe um `--dart-define`:
+No desenvolvimento local, o app usa a API de develop por padrão. Para trocar, passe um `--dart-define`:
 
 | Comando | Usa |
 |---|---|
