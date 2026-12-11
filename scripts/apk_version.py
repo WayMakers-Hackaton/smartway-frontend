@@ -1,4 +1,4 @@
-"""Resolve Android version and artifact identity from pubspec and GitHub Actions."""
+"""Resolve Android version, API target and artifact identity for GitHub Actions."""
 
 import json
 import os
@@ -8,6 +8,10 @@ import re
 
 SEMVER = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 MAX_VERSION_CODE = 2_100_000_000
+API_URLS = {
+    "production": "https://smartway.devopsenac.com/api",
+    "develop": "https://smartway-develop.devopsenac.com/api",
+}
 
 
 def resolve_version(pubspec, ref, run_number, run_attempt, sha):
@@ -41,6 +45,7 @@ def resolve_version(pubspec, ref, run_number, run_attempt, sha):
         f"smartway-{version_name}-build.{version_code}"
         f"-attempt.{attempt}-{sha[:7]}"
     )
+    api_environment = "production" if channel in ("main", "release") else "develop"
     return {
         "base_version": base_version,
         "version_name": version_name,
@@ -51,6 +56,9 @@ def resolve_version(pubspec, ref, run_number, run_attempt, sha):
         "run_attempt": attempt,
         "artifact_name": artifact_name,
         "apk_name": f"{artifact_name}.apk",
+        "api_environment": api_environment,
+        "api_base_url": API_URLS[api_environment],
+        "remote_config": False,
     }
 
 
@@ -62,7 +70,6 @@ def main():
         os.environ["GITHUB_RUN_ATTEMPT"],
         os.environ["GITHUB_SHA"],
     )
-    metadata["api_base_url"] = os.environ["API_BASE_URL"]
     metadata["build_url"] = (
         f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}"
         f"/actions/runs/{os.environ['GITHUB_RUN_ID']}"
@@ -75,6 +82,9 @@ def main():
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
         for key in ("version_name", "version_code", "artifact_name", "apk_name"):
             output.write(f"{key}={metadata[key]}\n")
+    with open(os.environ["GITHUB_ENV"], "a") as environment:
+        environment.write(f"API_BASE_URL={metadata['api_base_url']}\n")
+        environment.write(f"API_ENVIRONMENT={metadata['api_environment']}\n")
     print(json.dumps(metadata, indent=2))
 
 

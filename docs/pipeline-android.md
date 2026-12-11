@@ -24,7 +24,7 @@ Cada artefato contém:
 
 - APK com versão, build, tentativa e commit no nome;
 - checksum SHA-256 do APK;
-- `build-metadata.json` com versão Android, commit, ref, SDK, URL da execução e API de build;
+- `build-metadata.json` com versão Android, commit, ref, SDK, URL da execução, ambiente/API de build e estado do Remote Config;
 - `signing-certificate.txt` com a verificação da assinatura e identificação pública do certificado.
 
 Os artefatos de Actions ficam disponíveis por 30 dias, sujeitos à política do repositório.
@@ -124,10 +124,25 @@ Builds locais sem as variáveis de assinatura continuam usando a chave debug.
 
 ## Configuração da API
 
-A variável de repositório `API_BASE_URL` pode sobrescrever a API de build. O padrão é
-`https://smartway-develop.devopsenac.com/api`, inclusive para tags, pois a API de produção
-ainda não foi definida no app. Confira esse valor antes de distribuir uma versão estável.
-O Firebase Remote Config, se configurado no app, ainda pode sobrescrever a URL em execução.
+A CI escolhe o destino pela ref do build, junto com o versionamento:
+
+| Origem do APK | API |
+| --- | --- |
+| `main` | Produção: `https://smartway.devopsenac.com/api` |
+| `develop` | Desenvolvimento: `https://smartway-develop.devopsenac.com/api` |
+| `feat/**` | Desenvolvimento: `https://smartway-develop.devopsenac.com/api` |
+| Tags `vMAJOR.MINOR.PATCH` | Produção: `https://smartway.devopsenac.com/api` |
+
+A execução manual segue a branch selecionada. A variável global de repositório
+`API_BASE_URL` não é usada pela pipeline: a seleção é fixa por ambiente.
+
+Os APKs da CI recebem `API_BASE_URL` e `REMOTE_CONFIG=false` via `--dart-define`.
+Assim, o Firebase não troca a API nem ativa o mock por configuração remota nos APKs
+distribuídos. O destino e `remote_config: false` ficam nos metadados do artefato.
+Antes de compilar o APK, um teste Flutter com os mesmos defines verifica a configuração
+efetivamente carregada pelo app.
+
+O build local sem defines continua usando develop e pode usar o Remote Config como antes.
 O arquivo `google-services.json` é opcional e não é fornecido por esta pipeline.
 
 ## Verificação

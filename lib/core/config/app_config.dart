@@ -11,7 +11,7 @@
 class AppConfig {
   AppConfig._();
 
-  /// API de develop, a que o app usa por padrão. A de produção ainda não está no ar.
+  /// API padrão do desenvolvimento local. A CI define a URL conforme a branch.
   static const apiDevelop = 'https://smartway-develop.devopsenac.com/api';
 
   static const _apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: apiDevelop);

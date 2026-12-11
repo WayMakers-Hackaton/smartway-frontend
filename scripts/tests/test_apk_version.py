@@ -51,6 +51,25 @@ class ApkVersionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.resolve(ref="refs/pull/5/merge")
 
+    def test_main_and_stable_tags_select_production_api(self):
+        for ref in ("refs/heads/main", "refs/tags/v1.2.3"):
+            with self.subTest(ref=ref):
+                result = self.resolve(ref=ref)
+                self.assertEqual(result["api_environment"], "production")
+                self.assertEqual(result["api_base_url"], "https://smartway.devopsenac.com/api")
+
+    def test_develop_and_feature_builds_select_development_api(self):
+        for ref in ("refs/heads/develop", "refs/heads/feat/api-targets"):
+            with self.subTest(ref=ref):
+                result = self.resolve(ref=ref)
+                self.assertEqual(result["api_environment"], "develop")
+                self.assertEqual(result["api_base_url"], "https://smartway-develop.devopsenac.com/api")
+
+    def test_ci_builds_disable_remote_api_overrides(self):
+        for ref in ("refs/heads/main", "refs/heads/develop", "refs/tags/v1.2.3"):
+            with self.subTest(ref=ref):
+                self.assertIs(self.resolve(ref=ref)["remote_config"], False)
+
 
 if __name__ == "__main__":
     unittest.main()
